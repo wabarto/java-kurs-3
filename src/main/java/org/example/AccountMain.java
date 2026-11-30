@@ -1,5 +1,7 @@
 package org.example;
 
+import java.io.Serializable;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -124,7 +126,86 @@ public class AccountMain {
 
 
 
+        List accounts2 = new ArrayList();
+        accounts2.add("123");
+        accounts2.add(account);
+
+//        BankAccount account3 = (BankAccount) accounts2.get(1);
+//        BankAccount account4 = (BankAccount) accounts2.get(0);
+
+
+        List<BankAccount> account3 = new ArrayList<>();
+//        account3.add("123");
+
+        Box<String> textBox = new Box<>("Hello");
+        String text1 = textBox.getContent();
+
+        Box<BankAccount> bankBox = new Box<>(account);
+        BankAccount account4 = bankBox.getContent();
+
+
+        printAll(List.of("1", "2"));
+        printAll(List.of(1, 2, 3));
+        printAll(List.of(account, account1));
+
+        System.out.println(findMax(List.of(3, 17, 8)));
+        System.out.println(findMax(List.of("1", "2")));
+
+//        findMax(List.of(account, account2)); - BankAccount nie implementuje Comparable
+
+
+        List<SavingsAccount> savingsAccounts = new ArrayList<>();
+
+//        sumBalance(savingsAccounts);
+        genericSumBalance(savingsAccounts);
+        openAccounts(savingsAccounts);
+
+
+        Repository<BankAccount, String> repo = new InMemoryAccountRepository();
+        repo.save(new SavingsAccount("PL01", 1000, 0.3));
+
 
 
     }
+
+    // ? extends BankAccount - list czegos co jest kontem - mozna czytac jako BankAccount, nie mozna nic dodac
+    // ? super SavingsAccount - lista konta oszczednosciowego lub jego nadtypu - mozna dodawac, a czytac tylko jak Object
+
+
+    static double sumBalance(List<BankAccount> accounts) {
+        double sum = 0;
+        for (BankAccount account : accounts) {
+            sum += account.getBalance();
+        }
+        return sum;
+    }
+
+    static double genericSumBalance(List<? extends BankAccount> accounts) {
+        double sum = 0;
+        for (BankAccount account : accounts) {
+            sum += account.getBalance();
+        }
+        return sum;
+    }
+
+    static void openAccounts(List<? super SavingsAccount> list) {
+        list.add(new SavingsAccount("PL01", 1000, 0.3));
+    }
+
+    public static <T> void printAll(List<T> list) {
+        for (T element : list) {
+            System.out.println(element);
+        }
+    }
+
+    public static <T extends Comparable<T> & Serializable> T findMax(List<T> list) {
+        T max = list.get(0);
+        for (T item : list) {
+            if (item.compareTo(max) > 0) {
+                max = item;
+            }
+        }
+        return max;
+    }
+
 }
