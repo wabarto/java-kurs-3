@@ -1,6 +1,5 @@
 package org.example;
 
-import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -11,6 +10,8 @@ abstract class BankAccount {
     private static int accountsCreated = 0; // jedno na klase
     private static final double MIN_INITIAL_BALANCE = 0.0; // stala
     private static int nextNumber = 100;
+
+    private AccountStatus status = AccountStatus.ACTIVE;
 
     private final List<String> history = new ArrayList<>();
 
@@ -81,6 +82,10 @@ abstract class BankAccount {
 
         if (amount > balance) {
             throw new IllegalStateException("Brak srodkow");
+        }
+
+        if (!status.canWithdraw()) {
+            throw new IllegalStateException("Wyplata niemozliwa");
         }
 
         balance -= amount;
@@ -158,6 +163,14 @@ abstract class BankAccount {
     // final na metodzie - nie da sie jej nadpisac
     public final String formatBalance() {
         return String.format("%.2f PLN", balance);
+    }
+
+    public void setStatus(AccountStatus status) {
+        this.status = status;
+    }
+
+    public AccountStatus getStatus() {
+        return status;
     }
 
 

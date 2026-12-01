@@ -2,8 +2,7 @@ package org.example;
 
 import java.io.Serializable;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class AccountMain {
     public static void main(String[] args) {
@@ -165,6 +164,34 @@ public class AccountMain {
         repo.save(new SavingsAccount("PL01", 1000, 0.3));
 
 
+        account.setStatus(AccountStatus.ACTIVE);
+//        account.setStatus("ACTIVE");
+
+        AccountStatus status = AccountStatus.ACTIVE;
+
+        System.out.println(status);
+        System.out.println(status.name());
+        System.out.println(status.ordinal()); // nie uzywamy do zapisu
+        System.out.println(AccountStatus.valueOf("ACTIVE"));
+        System.out.println(Arrays.toString(AccountStatus.values()));
+
+
+        AccountStatus.ACTIVE.canTransitionTo(AccountStatus.BLOCKED); // true
+        AccountStatus.CLOSED.canTransitionTo(AccountStatus.ACTIVE); // false
+
+        EnumSet<AccountStatus> active = EnumSet.of(AccountStatus.ACTIVE, AccountStatus.BLOCKED);
+        EnumMap<AccountStatus, Integer> counter = new EnumMap<>(AccountStatus.class);
+        counter.put(AccountStatus.ACTIVE, 1234);
+
+
+        StatementDTO statementDTO = new StatementDTO("pl01", "savings", 1000);
+        System.out.println(statementDTO.accountNumber());
+        System.out.println(statementDTO);
+
+
+        System.out.println(StatementDTO.from(account));
+
+
 
     }
 
@@ -206,6 +233,14 @@ public class AccountMain {
             }
         }
         return max;
+    }
+
+    static String description(AccountStatus status) {
+        return switch (status) {
+            case ACTIVE ->  "Aktywne";
+            case CLOSED -> "Zamkniete";
+            case BLOCKED -> "Zablokowane";
+        };
     }
 
 }
