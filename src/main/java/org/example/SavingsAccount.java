@@ -1,6 +1,7 @@
 package org.example;
 
-public class SavingsAccount extends BankAccount {
+@Audited("HIGH")
+public final class SavingsAccount extends BankAccount {
     private final double interestRate;
 
     public SavingsAccount(String accountNumber, double balance, double interestRate) {
@@ -13,11 +14,13 @@ public class SavingsAccount extends BankAccount {
         this.interestRate = interestRate;
     }
 
+    @Audited
     public void addInterest() {
         deposit(getBalance() + interestRate);
     }
 
     @Override
+    @Audited(value = "CRITICAL", logAmount = true)
     public String getAccountType() {
         return "savings";
     }

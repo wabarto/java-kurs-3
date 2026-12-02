@@ -1,6 +1,9 @@
 package org.example;
 
-public class CheckingAccount extends BankAccount {
+
+
+
+public non-sealed class CheckingAccount extends BankAccount {
     private final double monthlyFee;
 
     public CheckingAccount(String accountNumber, double balance, double monthlyFee) {

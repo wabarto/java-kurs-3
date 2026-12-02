@@ -1,11 +1,12 @@
 package org.example;
 
 import java.io.Serializable;
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.*;
 
 public class AccountMain {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IllegalAccessException {
         BankAccount account = new SavingsAccount("PL01", 1000, 0.03);
         BankAccount account1 = new SavingsAccount("PL01", 1000, 0.5);
         BankAccount account2 = new CheckingAccount("PL01", 1000, 0.5);
@@ -88,7 +89,14 @@ public class AccountMain {
         // wersja niebiezpieczna
         SavingsAccount s = (SavingsAccount) account;
 
-        // wersja bezpieczna z instanceOf
+
+
+        if (account instanceof SavingsAccount) {
+            SavingsAccount acc = (SavingsAccount) account;
+            acc.addInterest();
+        }
+
+        // wersja bezpieczna z instanceOf - pattern matching
         if (account instanceof SavingsAccount s1) {
             s.addInterest();
             System.out.println(s1.getDescription());
@@ -190,6 +198,36 @@ public class AccountMain {
 
 
         System.out.println(StatementDTO.from(account));
+
+
+        // dobrze
+
+        var accounts6 = new ArrayList<BankAccount>();
+        var number  = "PL01";
+        var sum6 = 0.0;
+
+
+        for (var acc : accounts) {
+            System.out.println(acc.getDescription());
+        }
+
+
+//        źle
+//        var x = repo.findById("PL01");
+//        var result = description(AccountStatus.ACTIVE);
+
+
+
+        SavingsAccount savingsAccount2 = new SavingsAccount("PL01", 1000, 1.23);
+
+
+        for (Field field : savingsAccount2.getClass().getSuperclass().getDeclaredFields()) {
+            field.setAccessible(true);
+            System.out.println(field.getName() + "=" + field.get(savingsAccount2));
+        }
+
+
+
 
 
 

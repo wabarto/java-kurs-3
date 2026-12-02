@@ -4,7 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-abstract class BankAccount {
+// sealed - typ z zamknieta lista podtypow
+// po permits wymieniamy klasy, ktore moga go implementowac
+// kazda klasa po permits musi zadeklarowac co z dziedziczeniem dalej
+// final - nikt nie moze dziedziczyc
+// sealed - dziedziczyc moga tylko Ci ktorych wymienie po permits
+// non-sealed - dziedziczyc moze kazdy
+sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
     private final String accountNumber; // final - ustawiany raz
     private double balance; // private - niedostepne z zewnatrz
     private static int accountsCreated = 0; // jedno na klase
