@@ -2,14 +2,15 @@ package org.example;
 
 import java.io.Serializable;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.*;
 
 public class AccountMain {
     public static void main(String[] args) throws IllegalAccessException {
-        BankAccount account = new SavingsAccount("PL01", 1000, 0.03);
-        BankAccount account1 = new SavingsAccount("PL01", 1000, 0.5);
-        BankAccount account2 = new CheckingAccount("PL01", 1000, 0.5);
+        BankAccount account = new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.03));
+        BankAccount account1 = new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.5));
+        BankAccount account2 = new CheckingAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.5));
 //
 //        BankAccount account1 = BankAccount.open(1000);
 //        BankAccount account = BankAccount.openWithBonus(1000);
@@ -27,10 +28,10 @@ public class AccountMain {
 
 //        account.setBalance(-99999);
 
-        account.deposit(100);
+        account.deposit(new BigDecimal("100"));
 
         try {
-            account.withdraw(-9999);
+            account.withdraw(new BigDecimal("-9999"));
         } catch (IllegalStateException | IllegalArgumentException e) {
             System.out.println("Odrzucono: " + e.getMessage());
         }
@@ -45,8 +46,8 @@ public class AccountMain {
         BankAccount.getAccountsCreated();
 
         account.depositAll();
-        account.depositAll(10, 20, 50);
-        account.depositAll(10);
+        account.depositAll(BigDecimal.valueOf(10), BigDecimal.valueOf(20), BigDecimal.valueOf(50));
+        account.depositAll(BigDecimal.valueOf(10));
 
 
         // this moze byc zwrocony w metodzie
@@ -63,23 +64,23 @@ public class AccountMain {
         System.out.println(account.getClass());
         System.out.println(account.getClass().getSimpleName());
 
-        BankAccount savingsAccount = new SavingsAccount("PL01", 1000, 0.03);
+        BankAccount savingsAccount = new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.03));
         System.out.println(savingsAccount.getDescription());
 
         List<BankAccount> accounts = List.of(
-                new SavingsAccount("PL01", 1000, 0.03),
-                new SavingsAccount("PL02", 5000, 0.03),
-                new CheckingAccount("PL03", 1000, 5.0),
-                new SavingsAccount("PL04", 1000, 0.05)
+                new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.03)),
+                new SavingsAccount("PL02", BigDecimal.valueOf(5000), BigDecimal.valueOf(0.03)),
+                new CheckingAccount("PL03", BigDecimal.valueOf(1000), BigDecimal.valueOf(5.0)),
+                new SavingsAccount("PL04", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.05))
         );
 
         for (BankAccount acc : accounts) {
             System.out.println(acc.getDescription());
         }
 
-        double sum = 0;
+        BigDecimal sum = BigDecimal.ZERO;
         for (BankAccount acc : accounts) {
-            sum += acc.getBalance();
+            sum = sum.add(acc.getBalance());
         }
 
         System.out.printf("Środki w banku: %.2f zł%n", sum);
@@ -128,8 +129,8 @@ public class AccountMain {
         InterestPolicy standard = balance -> balance * 0.03;
         InterestPolicy premium = balance -> balance > 10_000 ? balance * 0.05 : balance * 0.03;
 
-        new TransferService(new SmsNotifier("+48534623222")).transfer(account1, account2, 100);
-        new TransferService(new EmailNotifier("test@gmail.com")).transfer(account1, account2, 100);
+        new TransferService(new SmsNotifier("+48534623222")).transfer(account1, account2, BigDecimal.valueOf(100));
+        new TransferService(new EmailNotifier("test@gmail.com")).transfer(account1, account2, BigDecimal.valueOf(100));
 
 
 
@@ -169,7 +170,7 @@ public class AccountMain {
 
 
         Repository<BankAccount, String> repo = new InMemoryAccountRepository();
-        repo.save(new SavingsAccount("PL01", 1000, 0.3));
+        repo.save(new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.3)));
 
 
         account.setStatus(AccountStatus.ACTIVE);
@@ -192,7 +193,7 @@ public class AccountMain {
         counter.put(AccountStatus.ACTIVE, 1234);
 
 
-        StatementDTO statementDTO = new StatementDTO("pl01", "savings", 1000);
+        StatementDTO statementDTO = new StatementDTO("pl01", "savings", BigDecimal.valueOf(1000));
         System.out.println(statementDTO.accountNumber());
         System.out.println(statementDTO);
 
@@ -218,7 +219,7 @@ public class AccountMain {
 
 
 
-        SavingsAccount savingsAccount2 = new SavingsAccount("PL01", 1000, 1.23);
+        SavingsAccount savingsAccount2 = new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(1.23));
 
 
         for (Field field : savingsAccount2.getClass().getSuperclass().getDeclaredFields()) {
@@ -237,24 +238,24 @@ public class AccountMain {
     // ? super SavingsAccount - lista konta oszczednosciowego lub jego nadtypu - mozna dodawac, a czytac tylko jak Object
 
 
-    static double sumBalance(List<BankAccount> accounts) {
-        double sum = 0;
+    static BigDecimal sumBalance(List<BankAccount> accounts) {
+        BigDecimal sum = BigDecimal.ZERO;
         for (BankAccount account : accounts) {
-            sum += account.getBalance();
+            sum = sum.add(BigDecimal.ZERO);
         }
         return sum;
     }
 
-    static double genericSumBalance(List<? extends BankAccount> accounts) {
-        double sum = 0;
+    static BigDecimal genericSumBalance(List<? extends BankAccount> accounts) {
+        BigDecimal sum = BigDecimal.ZERO;
         for (BankAccount account : accounts) {
-            sum += account.getBalance();
+            sum = sum.add(account.getBalance());
         }
         return sum;
     }
 
     static void openAccounts(List<? super SavingsAccount> list) {
-        list.add(new SavingsAccount("PL01", 1000, 0.3));
+        list.add(new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.3)));
     }
 
     public static <T> void printAll(List<T> list) {

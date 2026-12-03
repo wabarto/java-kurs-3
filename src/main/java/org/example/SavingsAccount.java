@@ -1,13 +1,15 @@
 package org.example;
 
+import java.math.BigDecimal;
+
 @Audited("HIGH")
 public final class SavingsAccount extends BankAccount {
-    private final double interestRate;
+    private final BigDecimal interestRate;
 
-    public SavingsAccount(String accountNumber, double balance, double interestRate) {
+    public SavingsAccount(String accountNumber, BigDecimal balance, BigDecimal interestRate) {
         super(accountNumber, balance);
 
-        if (interestRate < 0) {
+        if (interestRate.signum() < 0) {
             throw new IllegalArgumentException("interest rate >= 0");
         }
 
@@ -16,7 +18,7 @@ public final class SavingsAccount extends BankAccount {
 
     @Audited
     public void addInterest() {
-        deposit(getBalance() + interestRate);
+        deposit(getBalance().add(interestRate));
     }
 
     @Override

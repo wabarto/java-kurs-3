@@ -1,12 +1,12 @@
 package org.example;
 
 
-
+import java.math.BigDecimal;
 
 public non-sealed class CheckingAccount extends BankAccount {
-    private final double monthlyFee;
+    private final BigDecimal monthlyFee;
 
-    public CheckingAccount(String accountNumber, double balance, double monthlyFee) {
+    public CheckingAccount(String accountNumber, BigDecimal balance, BigDecimal monthlyFee) {
         super(accountNumber, balance);
         this.monthlyFee = monthlyFee;
     }

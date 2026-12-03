@@ -1,6 +1,8 @@
 package org.example;
 
-public record StatementDTO(String accountNumber, String accountType, double balance) {
+import java.math.BigDecimal;
+
+public record StatementDTO(String accountNumber, String accountType, BigDecimal balance) {
 
     public static String UNKNOWN = "UNKNOWN";
 

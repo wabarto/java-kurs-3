@@ -1,5 +1,6 @@
 package org.example;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -12,7 +13,7 @@ import java.util.Objects;
 // non-sealed - dziedziczyc moze kazdy
 sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
     private final String accountNumber; // final - ustawiany raz
-    private double balance; // private - niedostepne z zewnatrz
+    private BigDecimal balance; // private - niedostepne z zewnatrz
     private static int accountsCreated = 0; // jedno na klase
     private static final double MIN_INITIAL_BALANCE = 0.0; // stala
     private static int nextNumber = 100;
@@ -36,12 +37,12 @@ sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
 //        history.add("WPLATA:" + balance);
 //    }
 
-    public BankAccount(String accountNumber, double balance) {
+    public BankAccount(String accountNumber, BigDecimal balance) {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new IllegalArgumentException("Numer konta jest wymagany");
         }
 
-        if (balance < 0) {
+        if (balance.signum() < 0) {
             throw new IllegalArgumentException("Saldo nie moze byc ujemne");
         }
 
@@ -53,7 +54,7 @@ sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
 
     // constructor chaining
     public BankAccount(String accountNumber) {
-        this(accountNumber, 0.0); // musi byc pierwsza instrukcja
+        this(accountNumber, new BigDecimal("0.0")); // musi byc pierwsza instrukcja
     }
 
     public BankAccount(BankAccount other) {
@@ -76,17 +77,17 @@ sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
 //        return account;
 //    }
 
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 
     // metoda biznesowa
-    public void withdraw(double amount) {
-        if (amount <= 0) {
+    public void withdraw(BigDecimal amount) {
+        if (balance.signum() <= 0) {
             throw new IllegalArgumentException("Kwota wyplaty musi byc dodatnia");
         }
 
-        if (amount > balance) {
+        if (amount.compareTo(balance) > 0) {
             throw new IllegalStateException("Brak srodkow");
         }
 
@@ -94,22 +95,22 @@ sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
             throw new IllegalStateException("Wyplata niemozliwa");
         }
 
-        balance -= amount;
+         balance = balance.subtract(amount);
     }
 
 
     // overload
-    public void deposit(double amount) {
+    public void deposit(BigDecimal amount) {
         deposit(amount, "WPŁATA");
     }
 
     // overload
-    public void deposit(double amount, String description) {
-        if (amount <= 0) {
+    public void deposit(BigDecimal amount, String description) {
+        if (amount.signum() <= 0) {
             throw new IllegalArgumentException("Kwota wplaty musi byc dodatnia");
         }
 
-        balance += amount;
+        balance = balance.add(amount);
         history.add(description);
     }
 
@@ -130,8 +131,8 @@ sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
         return accountsCreated;
     }
 
-    public void depositAll(double... amounts) { // varargs, tylko jeden w metodzie i tylko na koncu
-        for (double amount : amounts) {
+    public void depositAll(BigDecimal... amounts) { // varargs, tylko jeden w metodzie i tylko na koncu
+        for (BigDecimal amount : amounts) {
             deposit(amount);
         }
     }
