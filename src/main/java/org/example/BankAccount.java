@@ -11,12 +11,14 @@ import java.util.Objects;
 // final - nikt nie moze dziedziczyc
 // sealed - dziedziczyc moga tylko Ci ktorych wymienie po permits
 // non-sealed - dziedziczyc moze kazdy
-sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
+sealed abstract class BankAccount implements Comparable<BankAccount> permits SavingsAccount, CheckingAccount {
     private final String accountNumber; // final - ustawiany raz
     private BigDecimal balance; // private - niedostepne z zewnatrz
     private static int accountsCreated = 0; // jedno na klase
     private static final double MIN_INITIAL_BALANCE = 0.0; // stala
     private static int nextNumber = 100;
+
+    private int transactionCount;
 
     private AccountStatus status = AccountStatus.ACTIVE;
 
@@ -180,5 +182,14 @@ sealed abstract class BankAccount permits SavingsAccount, CheckingAccount {
         return status;
     }
 
+    public int getTransactionCount() {
+        return transactionCount;
+    }
+
+
+    @Override
+    public int compareTo(BankAccount other) {
+        return this.accountNumber.compareTo(other.accountNumber);
+    }
 
 }

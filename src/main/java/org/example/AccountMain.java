@@ -229,8 +229,52 @@ public class AccountMain {
 
 
 
+//        Collections.sort(accounts);
+//        System.out.println(accounts);
+
+        List<BankAccount> sortAccounts = new ArrayList<>();
+        sortAccounts.add(new SavingsAccount("PL02", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.03)));
+        sortAccounts.add(new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.03)));
+
+        Collections.sort(sortAccounts);
+        System.out.println(sortAccounts);
+        sortAccounts.sort(null);
+
+        sortAccounts.sort(Comparator.comparing(BankAccount::getBalance));
+        sortAccounts.sort(Comparator.comparingInt(BankAccount::getTransactionCount));
+        sortAccounts.sort(Comparator.comparing(BankAccount::getBalance).reversed());
+
+        sortAccounts.sort(Comparator.comparing(BankAccount::getAccountNumber)
+                .thenComparingInt(BankAccount::getTransactionCount));
 
 
+        // numer konta malejaco i saldo malejaco
+        sortAccounts.sort(Comparator.comparing(BankAccount::getAccountNumber)
+                .thenComparing(BankAccount::getBalance)
+                .reversed());
+
+        sortAccounts.sort(Comparator.comparing(BankAccount::getAccountNumber)
+                .thenComparing(Comparator.comparing(BankAccount::getBalance).reversed()));
+
+        sortAccounts.sort(Comparator.nullsLast(Comparator.comparing(BankAccount::getBalance)));
+        sortAccounts.sort(Comparator.nullsFirst(Comparator.comparing(BankAccount::getBalance)));
+
+
+        sortAccounts.sort(Comparator.naturalOrder());
+
+        Customer c = Customer.builder()
+                .pesel("123")
+                .name("123")
+                .tag("123")
+                .firstName("123")
+                .build();
+
+
+
+        System.out.println(c);
+
+        Customer renamed = c.withName("1234");
+        System.out.println(renamed);
 
     }
 
