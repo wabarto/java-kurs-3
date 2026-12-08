@@ -62,6 +62,22 @@ public class MemoryMain {
         acc.deposit(new BigDecimal("500"));
         old = null;
 
+
+
+        String a = "PL01";
+        String b = "PL01";
+        String c = new String("PL01");
+        String d = "PL" + "01";
+        String prefix = "PL";
+        String e = prefix + "01";
+
+
+        System.out.println(a == b); // true
+        System.out.println(a == c); // false
+        System.out.println(a == d); // true
+        System.out.println(a == e); // false
+
+
     }
 
 
