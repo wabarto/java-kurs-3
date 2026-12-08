@@ -4,6 +4,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.util.List;
+import java.util.Optional;
 
 @Getter
 @NoArgsConstructor(force = true)
@@ -42,5 +43,10 @@ public class Customer extends Person {
 //        this.residenceAddress = residenceAddress;
 //        this.mailingAddress = mailingAddress;
 //    }
+
+
+    public Optional<String> getDescription() {
+        return Optional.of("description");
+    }
 
 }
