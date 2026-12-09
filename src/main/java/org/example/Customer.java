@@ -20,7 +20,7 @@ public class Customer extends Person {
     @Setter
     @ToString.Exclude
     @NonNull
-    private String pesel;
+    private Optional<String> pesel;
 
     @Getter(AccessLevel.PROTECTED)
     @With
@@ -47,6 +47,11 @@ public class Customer extends Person {
 
     public Optional<String> getDescription() {
         return Optional.of("description");
+    }
+
+
+    public Optional<Address> getAddress() {
+        return Optional.ofNullable(mailingAddress);
     }
 
 }

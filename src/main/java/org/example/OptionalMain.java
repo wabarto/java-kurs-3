@@ -61,6 +61,26 @@ public class OptionalMain {
         System.out.println(description);
 
 
+        String city = customer.flatMap(Customer::getAddress)
+                .flatMap(Address::getCity)
+                .orElse("brak");
+
+
+
+        // zle
+        if (Optional.ofNullable(city).isPresent()) {
+
+        }
+
+
+        // dobrze
+        if (city != null) {
+
+        }
+
+
+
+
 
 
 
