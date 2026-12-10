@@ -20,7 +20,7 @@ public class Customer extends Person {
     @Setter
     @ToString.Exclude
     @NonNull
-    private Optional<String> pesel;
+    private String pesel;
 
     @Getter(AccessLevel.PROTECTED)
     @With

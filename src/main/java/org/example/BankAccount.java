@@ -90,7 +90,7 @@ sealed abstract class BankAccount implements Comparable<BankAccount> permits Sav
         }
 
         if (amount.compareTo(balance) > 0) {
-            throw new IllegalStateException("Brak srodkow");
+            throw new InsufficientFundsException(amount, balance);
         }
 
         if (!status.canWithdraw()) {
