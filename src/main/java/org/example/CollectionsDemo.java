@@ -2,7 +2,11 @@ package org.example;
 
 import com.sun.source.tree.Tree;
 
+import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 public class CollectionsDemo {
     public static void main(String[] args) {
@@ -192,6 +196,172 @@ public class CollectionsDemo {
         hashMap.computeIfPresent("ELEC-001", (k, v) -> v - 2);
         hashMap.computeIfPresent("NOT-FOUND", (k, v) -> v - 2);
         System.out.println(hashMap);
+
+
+        hashMap.computeIfAbsent("NOT_FOUND", k -> 0);
+        hashMap.computeIfAbsent("ELEC-001", k -> 0);
+        System.out.println(hashMap);
+
+        hashMap.merge("ELEC-001", 3, Integer::sum);
+        System.out.println(hashMap);
+
+        hashMap.merge("ELEC-003", 3, Integer::sum);
+        System.out.println(hashMap);
+
+        hashMap.replaceAll((k, v) -> v + 100);
+        System.out.println(hashMap);
+
+
+
+        Map<AccountStatus, List<BankAccount>> byStatus = new HashMap<>();
+
+        List<BankAccount> accounts = List.of(
+                new SavingsAccount("PL01", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.03)),
+                new SavingsAccount("PL02", BigDecimal.valueOf(5000), BigDecimal.valueOf(0.03)),
+                new CheckingAccount("PL03", BigDecimal.valueOf(1000), BigDecimal.valueOf(5.0)),
+                new SavingsAccount("PL04", BigDecimal.valueOf(1000), BigDecimal.valueOf(0.05))
+        );
+
+
+        for (BankAccount b : accounts) {
+            byStatus.computeIfAbsent(b.getStatus(), k -> new ArrayList<>()).add(b);
+        }
+
+        System.out.println(byStatus);
+
+        Map<AccountStatus, Integer> counts = new HashMap<>();
+
+        for (BankAccount bankAccount : accounts) {
+            counts.merge(bankAccount.getStatus(), 1, Integer::sum);
+        }
+
+
+        System.out.println(counts);
+
+
+
+
+        for (Map.Entry<String, Integer> entry : hashMap.entrySet()) {
+            System.out.println("k: " + entry.getKey() + " v: " + entry.getValue());
+        }
+
+        hashMap.forEach((k, v) -> System.out.println("k: " + k + " v: " + v));
+
+
+        for (int v : hashMap.values()) {
+            System.out.println(v);
+        }
+
+        for (String k : hashMap.keySet()) {
+            System.out.println(k);
+
+            // tak nie robimy - dwa razy wiecej pracy
+            // System.out.println(hashMap.get(k));
+        }
+
+
+
+        Queue<String> elements = new ArrayDeque<>();
+
+        elements.offer("1");
+        elements.offer("2");
+        elements.offer("3");
+
+        System.out.println(elements.peek());
+        System.out.println(elements.poll());
+        System.out.println(elements.poll());
+        System.out.println(elements.size());
+        System.out.println(elements.poll());
+        System.out.println(elements.size());
+
+
+        System.out.println(elements.add("4")); // offer
+        System.out.println(elements.element()); // peek
+        System.out.println(elements.remove("4")); // poll
+
+
+        Deque<String> deque = new ArrayDeque<>();
+        deque.addFirst("B"); // offerFirst
+        deque.addLast("C"); // offerLast
+        deque.addFirst("A"); // [A, B, C]
+        System.out.println(deque);
+
+        System.out.println(deque.peekFirst()); // A getFirst
+        System.out.println(deque.peekLast()); // C getLast
+        System.out.println(deque.pollFirst()); // A removeFirst
+        System.out.println(deque.pollLast()); // C removeLast
+        System.out.println(deque);
+
+
+        // STOS - LIFO
+        Deque<String> history = new ArrayDeque<>();
+        history.push("1");  // addFirst
+        history.push("2");
+        history.push("3");
+
+        System.out.println(history.pop()); // removeFirst
+        System.out.println(history.peek()); // peekFirst
+
+
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        pq.addAll(List.of(30, 10, 20, 5));
+
+        while (!pq.isEmpty()) {
+            System.out.println(pq.poll());
+        }
+
+
+
+        PriorityQueue<BankAccount> priorityQueue = new PriorityQueue<>(Comparator.comparing(BankAccount::getAccountNumber));
+        priorityQueue.offer(new SavingsAccount("3", new BigDecimal("1000"), new BigDecimal("2000")));
+        priorityQueue.offer(new SavingsAccount("2", new BigDecimal("1000"), new BigDecimal("2000")));
+        priorityQueue.offer(new SavingsAccount("1", new BigDecimal("1000"), new BigDecimal("2000")));
+
+
+
+        while (!priorityQueue.isEmpty()) {
+            System.out.println(priorityQueue.poll());
+        }
+
+
+        List<Integer> nums = new ArrayList<>(List.of(3, 1, 4, 1, 5, 9, 2, 6));
+        Collections.sort(nums); // sortuje
+        Collections.reverse(nums); // odwraca
+        Collections.shuffle(nums); // tasuje
+        System.out.println(nums);
+        Collections.min(nums);
+        Collections.max(nums);
+        Collections.frequency(nums, 1); // ile razy wystepuje
+        Collections.swap(nums, 0, 1);
+        System.out.println(nums);
+
+        List<String> empty = Collections.emptyList();
+        Set<String> single = Collections.singleton("once");
+        List<String> copies = Collections.nCopies(5, "x");
+        System.out.println(copies);
+
+        System.out.println(Collections.disjoint(Set.of("A", "B"), Set.of("C", "D")));
+
+        List<String> original = new ArrayList<>(List.of("A", "B"));
+        List<String> view = Collections.unmodifiableList(original);
+        List<String> copied = List.copyOf(original);
+
+        original.add("C");
+
+        System.out.println(view);
+
+
+
+        // wspolbieznosc, bezpieczne rozwiazania
+
+        Map<String, Integer> concurrent = new ConcurrentHashMap<>();
+
+        List<String> stringList = new CopyOnWriteArrayList<>();
+        Set<String> setList = new CopyOnWriteArraySet<>();
+
+
+
+
 
 
 
