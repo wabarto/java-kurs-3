@@ -1,9 +1,12 @@
 package org.example;
 
 import javax.swing.*;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.io.StringBufferInputStream;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.*;
@@ -144,9 +147,43 @@ public class LambdaDemo {
         System.out.println(withVat.compose(minusTen).apply(new BigDecimal("100"))); // (100-10) * 1.23 = 110.70
 
 
+        // zwraca argument bez zmian
+        Function<Product, Product> asIs = Function.identity();
+        System.out.println(asIs.apply(laptop));
+
+        Function<BigDecimal, BigDecimal> discount = 100 > 10 ? p -> p.multiply(new BigDecimal("0.8")) : Function.identity();
+
+
+        Predicate<Product> inStock1 = p -> p.stock() > 0;
+        Predicate<Product> cheap = p -> p.price().compareTo(new BigDecimal("100")) < 0;
+        Predicate<Product> hasName = p -> p.name() != null;
+
+        Predicate<Product> available = inStock1.and(hasName);
+        Predicate<Product> outOfStock = inStock1.negate();
+        Predicate<Product> anyIssue = inStock1.negate().or(hasName.negate());
+
+
+        // not to to samo co negate ale mozna uzyc przy referencji
+        Predicate<String> notEmpty = Predicate.not(String::isEmpty);
+
+        Consumer<Product> log1 = p -> System.out.println(p.name());
+        Consumer<Product> notify = p -> System.out.println(p.sku());
+
+        Consumer<Product> onChange = log1.andThen(notify);
+        onChange.accept(laptop);
 
 
 
+        Function<String, String> read = path -> {
+            try {
+                return Files.readString(Path.of(path));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        };
+
+
+        ThrowingFunction<String, String> read2 = path -> Files.readString(Path.of(path));
 
 
 
