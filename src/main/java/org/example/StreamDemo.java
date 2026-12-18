@@ -367,6 +367,35 @@ public class StreamDemo {
 
 
 
+        // stream jest jednorazowy
+        Stream<ProductStream> stream = products.stream();
+
+        stream.count();
+
+//        List<ProductStream> list2 = stream.toList();
+
+
+
+        List<Integer> big = IntStream.rangeClosed(1, 20_000_000)
+                .boxed()
+                .toList();
+
+        long start = System.nanoTime();
+        long sum1 = big.stream()
+                .mapToLong(Integer::longValue)
+                .sum();
+
+        System.out.println(System.nanoTime() - start);
+
+        start = System.nanoTime();
+        long sum2 = big.parallelStream()
+                .mapToLong(Integer::longValue)
+                .sum();
+        System.out.println(System.nanoTime() - start);
+
+
+
+
 
 
 
