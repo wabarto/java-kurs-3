@@ -3,8 +3,11 @@ package org.example;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.opencsv.CSVReader;
 
@@ -15,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -210,8 +214,8 @@ public class FilesDemo {
 
         Map<String, List<Product>> stringListMap = new HashMap<>();
         stringListMap.put("Laptop", List.of(
-                new Product("1", "Dell", new BigDecimal("3299.00"), 5),
-                new Product("1", "HP", new BigDecimal("4200.00"), 5)
+                new Product("1", "Dell", new BigDecimal("3299.00"), "123", LocalDate.now(), 5),
+                new Product("1", "HP", new BigDecimal("4200.00"), "123", LocalDate.now(), 5)
                 ));
 
         String mapJson = mapper.writeValueAsString(stringListMap);
@@ -222,6 +226,73 @@ public class FilesDemo {
         Map<String, List<Product>> byCategory = mapper.readValue(mapJson, new TypeReference<>() {});
         System.out.println(byCategory);
 
+
+        System.out.println(mapper.writeValueAsString(new Order("1", LocalDate.now())));
+
+
+        String response = """
+                {
+                    "status": "ok",
+                    "date": {
+                        "product": { "id": 1, "name": "Laptop", "price": 3499.00 },
+                        "tags": ["nowosc", "promocja", "polecane"]
+                    },
+                    "meta": { "total": 1, "page": 1 }
+                }
+                """;
+
+        JsonNode root = mapper.readTree(response);
+        System.out.println(root.get("status").asText());
+        System.out.println(root.get("meta").get("total").asInt());
+
+        String name = root.path("date").path("product").path("name").asText();
+        System.out.println(name);
+
+        String missing = root.path("date").path("not-existing").path("name").asText();
+        System.out.println(missing);
+
+        // path jest bezpieczniejszy, jak nie istnieje pole to get zwraca nulla, a path pusty wezel
+
+
+        JsonNode tags = root.path("date").path("tags");
+
+        if (tags.isArray()) {
+            tags.forEach(t -> System.out.println(t.asText()));
+        }
+
+
+        System.out.println(root.has("status"));
+        System.out.println(root.path("cokolwiek").isMissingNode());
+        System.out.println(root.path("date").path("product").isObject());
+
+        Product product = mapper.treeToValue(root.path("date").path("product"), Product.class);
+        System.out.println(product);
+
+
+        ObjectNode node = mapper.createObjectNode();
+        node.put("status", "ok");
+        node.put("count", products.size());
+
+        ArrayNode names = mapper.createArrayNode();
+        products.forEach(p -> names.add(p.name()));
+        node.set("products", names);
+
+        System.out.println(mapper.writeValueAsString(node));
+
+        Payment payment = new CardPayment(new BigDecimal("199.00"), "1234");
+        System.out.println(mapper.writeValueAsString(payment));
+
+
+        String input1 = """
+                {
+                  "type" : "transfer",
+                  "amount" : 199.00,
+                  "iban" : "1234"
+                }
+                """;
+
+        Payment parsedPayment = mapper.readValue(input1, Payment.class);
+        System.out.println(parsedPayment.getClass().getSimpleName());
 
 
 
@@ -241,6 +312,8 @@ public class FilesDemo {
                     fields[0].trim(),
                     fields[1].trim(),
                     new BigDecimal(fields[2].trim()),
+                    "123",
+                    LocalDate.now(),
                     Integer.parseInt(fields[3].trim())
             ));
         } catch(NumberFormatException e) {

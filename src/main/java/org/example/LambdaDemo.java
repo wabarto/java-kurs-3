@@ -7,6 +7,7 @@ import java.io.StringBufferInputStream;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.*;
@@ -59,7 +60,7 @@ public class LambdaDemo {
         Consumer<BankAccount> b = a -> example.add(a.getAccountNumber());
 
 
-        Product laptop = new Product("001", "Laptop", new BigDecimal("1000"), 30);
+        Product laptop = new Product("001", "Laptop", new BigDecimal("1000"), "123",  LocalDate.now(), 30);
 
 
         Function<Product, String> toName = p -> p.name();
