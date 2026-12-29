@@ -1,6 +1,9 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 
@@ -175,11 +178,249 @@ public class ThreadsDemo {
         String fastest = pool.invokeAny(tasks); // zwraca result pierwszego ukonczonego, reszte anuluje
         System.out.println(fastest);
 
+        pool.shutdown();
+
+
+        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
+
+        // jednorazowo za 2 sekundy
+        scheduler.schedule(() -> System.out.println("reminder"), 2, TimeUnit.SECONDS);
+
+
+        // co sekunde, liczac od startu poprzedniego
+        scheduler.scheduleAtFixedRate(() -> System.out.println("reminder"), 0, 1, TimeUnit.SECONDS);
+
+
+        // z odstepem po zakonczeniu - zawsze zagwarantowany ten odstep miedzy zadaniami
+        scheduler.scheduleWithFixedDelay(() -> System.out.println("reminder"), 0, 1, TimeUnit.SECONDS);
+
+        scheduler.shutdown();
+
+        // CompletableFuture
+
+        // supplyAsync
+        CompletableFuture<String> task2 = CompletableFuture.supplyAsync(() -> "dane");
+
+        System.out.println(task2.join());
+
+        // runAsync
+        CompletableFuture<Void> notification = CompletableFuture.runAsync(() -> System.out.println("notification"));
+
+
+        // completedFuture
+        CompletableFuture<String> ready = CompletableFuture.completedFuture("cache");
+
+        ExecutorService ourPool = Executors.newFixedThreadPool(20);
+
+        CompletableFuture<String> request = CompletableFuture.supplyAsync(() -> "dane", ourPool);
+
+        ourPool.shutdown();
+
+
+        // thenApply
+        CompletableFuture<Integer> length = CompletableFuture
+                .supplyAsync(() -> "Anna Nowak")
+                .thenApply(String::trim)
+                .thenApply(String::toUpperCase)
+                .thenApply(String::length);
+
+        System.out.println(length.join());
+
+        // thenCompose
+
+        CompletableFuture<CompletableFuture<String>> wrong = findId("anna")
+                .thenApply(id -> fetchData(id));
+
+
+        CompletableFuture<String> correct = findId("anna")
+                .thenCompose(id -> fetchData(id));
+
+        System.out.println(correct.join());
+
+
+        // thenCombine
+
+        long start = System.currentTimeMillis();
+        CompletableFuture<String> user = CompletableFuture.supplyAsync(() -> {
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return "Anna";
+        });
+
+        CompletableFuture<String> orders = CompletableFuture.supplyAsync(() -> {
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return "3 zamowienia";
+        });
+
+        CompletableFuture<String> weather = CompletableFuture.supplyAsync(() -> {
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return "18 stopni";
+        });
+
+        String profiles = user
+                .thenCombine(orders, (u, o) -> u + " - " + o)
+                .thenCombine(weather, (uo, w) -> uo + "," + w)
+                .join();
+
+        System.out.println(profiles);
+
+        System.out.println(System.currentTimeMillis() - start);
+
+
+        // allOf
+        List<String> logins = List.of("anna", "piotrek", "celina");
+
+        List<CompletableFuture<String>> tasks2 = logins.stream()
+                .map(login -> CompletableFuture.supplyAsync(() -> "profiles " + login))
+                .toList();
+
+        CompletableFuture.allOf(tasks2.toArray(new CompletableFuture[0])).join();
+
+        List<String> profiles2 = tasks2.stream()
+                .map(CompletableFuture::join)
+                .toList();
+
+        System.out.println(profiles2);
+
+        // thenAccept - konsumuje wynik, nic nie zwraca jak Consumer
+        CompletableFuture.supplyAsync(() -> "ready")
+                .thenAccept(System.out::println);
+
+        // thenRun - nie interesuje go wynik, po prostu cos robi
+        CompletableFuture.supplyAsync(() -> "zapis do bazy")
+                .thenRun(() -> System.out.println("example"));
+
+        // anyOf - bierze wynik pierwszego ukonczonego
+        CompletableFuture<Object> fastest2 = CompletableFuture.anyOf(
+                CompletableFuture.supplyAsync(() -> {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                    return "1";
+                }),
+                CompletableFuture.supplyAsync(() -> "2"),
+                CompletableFuture.supplyAsync(() -> "3")
+        );
+
+        System.out.println(fastest2.join());
+
+
+        // exceptionally - wykonuje sie tylko przy bledzie
+        String result4 = CompletableFuture.supplyAsync(() -> {
+            if (Math.random() > 0.5) {
+                throw new RuntimeException();
+            }
+            return "data";
+        }).exceptionally(ex -> {
+            System.err.println("error" + ex.getMessage());
+            return "dane z cache";
+        }).join();
+
+        System.out.println(result4);
+
+        // handle - dostaje result i wyjatek - jeden z nich jest nullem
+        String result5 = CompletableFuture.supplyAsync(() -> "data")
+                .handle((data, ex) -> {
+                    if (ex != null) {
+                        System.err.println("error" + ex.getMessage());
+                        return "dane z cache";
+                    }
+                    return data.toUpperCase();
+                }).join();
+
+        System.out.println(result5);
+
+        // whenComplete - tylko podejrzenie, wynik przechodzi dalej bez zmian
+        CompletableFuture.supplyAsync(() -> "data")
+                .whenComplete((data, ex) -> {
+                    if (ex != null) {
+                        System.err.println("error " + ex.getMessage());
+                    } else {
+                        System.out.println(data);
+                    }
+                }).join();
+
+
+        Map<String, Integer> plain = new HashMap<>();
+        Map<String, Integer> safe = new ConcurrentHashMap<>();
+
+        Runnable task6 = () -> {
+            for (int i = 0; i < 1000; i++) {
+                plain.merge("klucz", 1, Integer::sum);
+                safe.merge("klucz", 1, Integer::sum);
+            }
+        };
+
+        Thread a1 = new Thread(task6);
+        Thread b1 = new Thread(task6);
+        a1.start();
+        b1.start();
+        a1.join();
+        b1.join();
+
+        System.out.println("HashMap: " + plain.get("klucz"));
+        System.out.println("ConcurrentHashMap: " + safe.get("klucz"));
+
+
+        List<String> plainList = new ArrayList<>();
+        for (int i = 0; i < 10_000; i++) {
+            plainList.add("module-" + i);
+        }
+
+        Runnable reading = () -> {
+            for (int i = 0; i < 1_000; i++) {
+                int total = 0;
+                for (String module : plainList) {
+                    total += module.length();
+                }
+            }
+            System.out.println("reading - end");
+        };
+
+        Runnable writing = () -> {
+            for (int i = 0;  i < 10_000; i++) {
+                plainList.add("extra " + i);
+            }
+            System.out.println("writing - end");
+        };
+
+        Thread reader = new Thread(reading);
+        Thread writer = new Thread(writing);
+        reader.start();
+        writer.start();
+        reader.join();
+        writer.join();
 
 
 
 
 
+
+
+
+
+
+    }
+
+    static CompletableFuture<Long> findId(String login) {
+        return CompletableFuture.supplyAsync(() -> 42L);
+    }
+
+    static CompletableFuture<String> fetchData(Long id) {
+        return CompletableFuture.supplyAsync(() -> "data " + id);
     }
 
     static void transfer(Account from, Account to, double amount) {
