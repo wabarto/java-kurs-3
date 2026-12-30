@@ -1,9 +1,6 @@
 package org.example;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 
@@ -375,7 +372,7 @@ public class ThreadsDemo {
         System.out.println("ConcurrentHashMap: " + safe.get("klucz"));
 
 
-        List<String> plainList = new ArrayList<>();
+        List<String> plainList = new CopyOnWriteArrayList<>();
         for (int i = 0; i < 10_000; i++) {
             plainList.add("module-" + i);
         }
@@ -405,13 +402,92 @@ public class ThreadsDemo {
         writer.join();
 
 
+        List<String> syncList = Collections.synchronizedList(new ArrayList<>());
+
+
+        Runnable adding = () -> {
+            for (int i = 0; i < 10_000; i++) {
+                syncList.add("x");
+            }
+        };
+
+        Thread x1 = new Thread(adding);
+        Thread x2 = new Thread(adding);
+        x1.start();
+        x2.start();
+        x1.join();
+        x2.join();
+
+        System.out.println(syncList.size());
 
 
 
+        new Thread(() -> {
+            for (int i = 0; i < 10_000; i++) {
+                syncList.add("y");
+            }
+        }).start();
 
 
+        synchronized (syncList) {
+            int total = 0;
+            for (String val : syncList) {
+                total += val.length();
+            }
+
+            System.out.println(total);
+        }
 
 
+        Set<String> stringSet = new CopyOnWriteArraySet<>();
+
+
+        BlockingQueue<String> queue = new LinkedBlockingQueue<>(5); // opcjonalny limit
+        final String END = "END";
+
+
+        Thread producer = new Thread(() -> {
+            try {
+                for (int i = 0; i <= 10; i++) {
+                    queue.put("task-" + i);
+                    System.out.println("produced task-" + i);
+                }
+                queue.put(END);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }, "producer");
+
+        Thread consumer = new Thread(() -> {
+            try {
+                while (true) {
+                    String element = queue.take();
+                    System.out.println("consumed: " + element);
+                    if (END.equals(element)) {
+                        break;
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }, "consumer");
+
+
+        producer.start();
+        consumer.start();
+        producer.join();
+        consumer.join();
+
+
+        BlockingQueue<String> fixedSize = new ArrayBlockingQueue<>(3); // rozmiar ustalony na stale przy tworzeniu
+        BlockingQueue<Integer> byPriority = new PriorityBlockingQueue<>(); // kolejnosc wedlug komparatora
+        byPriority.put(5);
+        byPriority.put(1);
+        byPriority.put(3);
+
+        System.out.println(byPriority.take());
+
+        BlockingQueue<String> syncQueue = new SynchronousQueue<>(); // pojemnosc zero - przekazanie z rak do rak
 
     }
 
